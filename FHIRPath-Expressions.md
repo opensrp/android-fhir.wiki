@@ -1,0 +1,55 @@
+# FHIRPath Expressions
+Paths are defined using FHIRPath, which is an expression language defined by FHIR. In its simplest form, this can take the form of a single form of a single dotted path:
+```
+Patient.name.given
+```
+In the example above, the FHIRPath expression matches all of the patient's given names.
+
+# Using Expressions
+The [Form Behavior](http://build.fhir.org/ig/HL7/sdc/behavior.html), [Questionnaire Population](http://build.fhir.org/ig/HL7/sdc/populate.html) and [Data Extraction](http://build.fhir.org/ig/HL7/sdc/extraction.html) all rely on (or have features that rely on) the use of [expressions](http://hl7.org/fhir/R4/metadatatypes.html#Expression).
+
+# Expression Extensions
+Expressions are introduced into Questionnaires using extensions - none of the 'core' data elements of Questionnaire make use of extensions because they're considered an 'advanced' capability that is not currently supported by a large portion of the systems that make use of the Questioannaire resource. The extensions that make use of expressions and are supported in Android FHIR SDK are shown in the table below. Check out all types of [available expression extensions](http://build.fhir.org/ig/HL7/sdc/expressions.html#expression-extensions)
+| Extension | Specs | Example |
+| --------- | ----- | ------- |
+| [variable](http://hl7.org/fhir/R4/extension-variable.html) | [purpose and usage](http://build.fhir.org/ig/HL7/sdc/expressions.html#expression-extensions) | [Using variable](http://build.fhir.org/ig/HL7/sdc/examples.html#calculatedexpression) |
+| [initialExpression](http://build.fhir.org/ig/HL7/sdc/StructureDefinition-sdc-questionnaire-initialExpression.html) | [purpose and usage](http://build.fhir.org/ig/HL7/sdc/expressions.html#expression-extensions) | [Using initialExpression](http://build.fhir.org/ig/HL7/sdc/examples.html#initialexpression) |
+| [enableWhenExpression](http://build.fhir.org/ig/HL7/sdc/StructureDefinition-sdc-questionnaire-enableWhenExpression.html) | [purpose and usage](http://build.fhir.org/ig/HL7/sdc/expressions.html#expression-extensions) | [Using enableWhenExpression](http://build.fhir.org/ig/HL7/sdc/examples.html#enableexamples) |
+| [calculatedExpression](http://build.fhir.org/ig/HL7/sdc/StructureDefinition-sdc-questionnaire-calculatedExpression.html) | [purpose and usage](http://build.fhir.org/ig/HL7/sdc/expressions.html#expression-extensions) | [Using calculatedExpression](http://build.fhir.org/ig/HL7/sdc/examples.html#calculatedexpression) |
+| [answerExpression](http://build.fhir.org/ig/HL7/sdc/StructureDefinition-sdc-questionnaire-answerExpression.html) | [purpose and usage](http://build.fhir.org/ig/HL7/sdc/expressions.html#expression-extensions) | [Using answerExpression](http://build.fhir.org/ig/HL7/sdc/examples.html#reference-resource-profile-lookup) |
+| [candidateExpression](http://build.fhir.org/ig/HL7/sdc/StructureDefinition-sdc-questionnaire-candidateExpression.html) | [purpose and usage](http://build.fhir.org/ig/HL7/sdc/expressions.html#expression-extensions) | [Using candidateExpression](http://build.fhir.org/ig/HL7/sdc/examples.html#candidateExpression) |
+
+## Variable
+The variable expression sets a variable that is available for use in expressions within the same item and any descendant items. It has two main uses:
+- It allows a complex calculation to be done once and used in multiple other places. (E.g. Determining the score for one group within the questionnaire response that will then be used in calculations on subsequent groups.)
+- It allows a calculation to be done closer to the root of the questionnaire response or at the root of the questionnaire response where there is access to more of or all the answers from the questionnaire response. The calculated value might then be used as the answer to a descendant question. (Expressions cannot access answers that are not descendants of the current node.)
+
+The content type of a variable can be pretty much anything. It can be a collection or an individual item. It can be a simple element, a complex type, a resource or even a Bundle of resources.
+The variable can be referenced by its name. Variable expressions SHALL specify a name. It is not allowed to define variable names that are already reserved by the base specification or by other variables in the questionnaire.
+
+### How to evaluate variable expression
+Varaible expressions can be defined at questionnaire and questionnaire item level. The Structure Data Capture Library provides separate APIs to evaluate variable expressions defined at either questionnaire or questionnaire item level. 
+#### API to evaluate variable expressions defined at questionnaire level
+To evaluate variable expressions defined at questionnaire level, we have to pass a variable expression, questionnaire, questionnaireResponse and an optional varaiblesMap
+```
+ internal fun evaluateQuestionnaireVariableExpression(
+    expression: Expression,
+    questionnaire: Questionnaire,
+    questionnaireResponse: QuestionnaireResponse,
+    variablesMap: MutableMap<String, Base?> = mutableMapOf()
+  ): Base?
+```
+#### API to evaluate variable expressions defined at questionnaire item level
+To evaluate variable expressions defined at questionnaire item level, we have to pass a variable expression, questionnaire, questionnaireResponse, questionnaireItemParentMap, questionnaireItem and an optional varaiblesMap
+
+```
+internal fun evaluateQuestionnaireItemVariableExpression(
+    expression: Expression,
+    questionnaire: Questionnaire,
+    questionnaireResponse: QuestionnaireResponse,
+    questionnaireItemParentMap:
+      Map<Questionnaire.QuestionnaireItemComponent, Questionnaire.QuestionnaireItemComponent>,
+    questionnaireItem: Questionnaire.QuestionnaireItemComponent,
+    variablesMap: MutableMap<String, Base?> = mutableMapOf()
+  ): Base?
+```
