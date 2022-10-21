@@ -1,5 +1,5 @@
 # FHIRPath Expressions
-Paths are defined using FHIRPath, which is an expression language defined by FHIR. In its simplest form, this can take the form of a single form of a single dotted path:
+Paths are defined using [FhirPath](http://hl7.org/fhirpath), which is an expression language defined by FHIR. In its simplest form, this can take the form of a single form of a single dotted path:
 ```
 Patient.name.given
 ```
