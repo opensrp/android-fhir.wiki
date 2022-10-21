@@ -28,7 +28,7 @@ The content type of a variable can be pretty much anything. It can be a collecti
 The variable can be referenced by its name. Variable expressions SHALL specify a name. It is not allowed to define variable names that are already reserved by the base specification or by other variables in the questionnaire.
 
 ### How to evaluate variable expression
-Varaible expressions can be defined at questionnaire and questionnaire item level. The Structure Data Capture Library provides separate APIs to evaluate variable expressions defined at either questionnaire or questionnaire item level. 
+Variable expressions can be defined at questionnaire and questionnaire item level. The Structure Data Capture Library provides separate APIs to evaluate variable expressions defined at either questionnaire or questionnaire item level. 
 #### API to evaluate variable expressions defined at questionnaire level
 To evaluate variable expressions defined at questionnaire level, we have to pass a variable expression, questionnaire, questionnaireResponse and an optional varaiblesMap
 ```
@@ -52,4 +52,35 @@ internal fun evaluateQuestionnaireItemVariableExpression(
     questionnaireItem: Questionnaire.QuestionnaireItemComponent,
     variablesMap: MutableMap<String, Base?> = mutableMapOf()
   ): Base?
+```
+
+## Initial Expression
+
+Besides using [initial](http://hl7.org/fhir/R4/questionnaire-definitions.html#Questionnaire.item.initial) property in [Questionnaire.item](https://hl7.org/fhir/R4/questionnaire.html) for providing a default answer on questionnaire load, [initial expression](https://build.fhir.org/ig/HL7/sdc/StructureDefinition-sdc-questionnaire-initialExpression.html) is another alternate way of providing default answer based on a fhirpath expression i.e. rather than specifying a fixed value, the value is calculable. 
+- It is a Questionnaire.item level extension
+- Examples could be 
+  - current date i.e. `today() + 7 days` or 
+  - an expression based on current QuestionnaireResponse.item.answer. The QuestionnaireResponse in current context can be referred by %resource. i.e. `%resource.item.where(linkId='weight').answer.first()`
+  - an expression of based on launch context or information queried from external sources i.e. `%patient.birthDate`, full example questionnaire can be found [here](https://build.fhir.org/ig/HL7/sdc/Questionnaire-demographics.json.html). 
+  - an expression based on `variable` extension. i.e. `%weight * 0.25`. See variable rules [here](http://hl7.org/fhir/R4/extension-variable.html)
+
+Both of the approaches are mutually exclusive and only one of these can specified.
+
+```
+ "item": [
+          {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-initialExpression",
+                "valueExpression": {
+                  "language": "text/fhirpath",
+                  "expression": "today() + 7 days"
+                }
+              }
+            ],
+            "linkId": "3.1",
+            "text": "Next follow up date",
+            "type": "date",
+          }
+        ]
 ```
