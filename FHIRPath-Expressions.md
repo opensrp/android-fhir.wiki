@@ -84,3 +84,35 @@ Both of the approaches are mutually exclusive and only one of these can specifie
           }
         ]
 ```
+
+## EnableWhen Expression
+
+`enableWhen` aka skip logic controls which questions, groups and display items would show or hide based on answers of other referenced questions within the response. 
+Besides using [enableWhen](http://hl7.org/fhir/R4/questionnaire-definitions.html#Questionnaire.item.enableWhen) property in [Questionnaire.item](https://hl7.org/fhir/R4/questionnaire.html) for providing skip logic, [enableWhen expression](https://build.fhir.org/ig/HL7/sdc/StructureDefinition-sdc-questionnaire-enableWhenExpression.html) is another alternate way of providing skip logic based on a dynamic fhirpath expression. 
+
+- Elements that are not enabled are hidden from the user and can not be edited
+- It needs to be evaluated each time any of the answers it depends on changes 
+- Any constraints associated with non-enabled elements i.e. [required](https://build.fhir.org/ig/HL7/sdc/behavior.html#required) or [minOccurs](https://build.fhir.org/ig/HL7/sdc/behavior.html#minOccurs) are ignored and no answers are stored for these.
+- Examples could be 
+  - an expression based on current QuestionnaireResponse.item.answer. The QuestionnaireResponse in current context can be referred by %resource. i.e. `%resource.item.where(linkId='weight').answer.first() > 45`
+  - an expression of based on launch context or information queried from external sources i.e. `%patient.deceased = flase`, full example questionnaire can be found [here](https://build.fhir.org/ig/HL7/sdc/Questionnaire-demographics.json.html). 
+  - an expression based on `variable` extension. i.e. `%weight > 60`. See variable rules [here](http://hl7.org/fhir/R4/extension-variable.html)
+
+Both of the approaches are mutually exclusive and only one of these can specified.
+
+```{
+      	"extension" : [
+        {
+          "url" : "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression",
+          "valueExpression" : {
+            "language" : "text/fhirpath",
+            "expression" : "%resource.repeat(item).where(linkId='gender').answer.value.code ='female' and %resource.repeat(item).where(linkId='age').answer.value > 49"
+          }
+        }
+      ],
+	"linkId" : "3.1",
+	"text" : "Is women or non reproductive age",
+	"type" : "boolean"
+}
+
+```
