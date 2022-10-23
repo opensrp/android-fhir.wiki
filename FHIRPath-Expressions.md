@@ -116,3 +116,46 @@ Both of the approaches are mutually exclusive and only one of these can specifie
 }
 
 ```
+
+## Calculated Expression
+[Calculated Expression](https://build.fhir.org/ig/HL7/sdc/StructureDefinition-sdc-questionnaire-calculatedExpression.html) is an extension which allows to set answers to [Questionnaire.item](https://hl7.org/fhir/R4/questionnaire.html) (generally but not limited to [readOnly](https://build.fhir.org/ig/HL7/sdc/behavior.html#readOnly) or [hidden](https://build.fhir.org/ig/HL7/sdc/rendering.html#hidden)). The calculation is dynamic via a [fhirpath](http://hl7.org/fhirpath) expression which can be based on answers of other Questionnaire.items. 
+
+- Unlike [initialExpression](https://build.fhir.org/ig/HL7/sdc/expressions.html#initialExpression) extension, instead of only setting value on Questionnaire.item loading, this extension- keeps updating the value as soon as the answers of dependent questions change. 
+- Mostly it is used for displaying or calculating scores, patient age, BMI, estimated cost etc
+- In most cases, 'calculated' answers are 'readOnly', however, the extension can be applied to any Questionnaire.item.
+- For modifiable Questionnaire.item if a user has edited the answer of calculated expression, it can no longer be changed based on expression i.e. an edited item does not update by expression anymore
+- Examples could be 
+  - an expression based on current QuestionnaireResponse.item.answer. The QuestionnaireResponse in current context can be referred by %resource. i.e. `%resource.item.where(linkId='weight').answer.first()`
+  - an expression of based on launch context or information queried from external sources i.e. `%patient.active`, full example questionnaire can be found [here](https://build.fhir.org/ig/HL7/sdc/Questionnaire-demographics.json.html). 
+  - an expression based on `variable` extension. i.e. `%weight + 20`. See variable rules [here](http://hl7.org/fhir/R4/extension-variable.html)
+
+```
+"item": [
+    {
+      "linkId": "birthdate",
+      "text": "Birth Date",
+      "type": "date",
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-calculatedExpression",
+          "valueExpression": {
+            "language": "text/fhirpath",
+            "expression": "%resource.repeat(item).where(linkId='age-years' and answer.empty().not()).select(today() - answer.value)"
+          }
+        }
+      ]
+    },
+    {
+      "linkId": "age-years",
+      "text": "Age years",
+      "type": "quantity",
+      "initial": [{
+        "valueQuantity": {
+          "unit": "years",
+          "system": "http://unitsofmeasure.org",
+          "code": "years"
+        }
+      }]
+    }
+  ]
+```
