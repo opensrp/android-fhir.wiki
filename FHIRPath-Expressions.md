@@ -118,6 +118,7 @@ Both of the approaches are mutually exclusive and only one of these can specifie
 ```
 
 ## Calculated Expression
+
 [Calculated Expression](https://build.fhir.org/ig/HL7/sdc/StructureDefinition-sdc-questionnaire-calculatedExpression.html) is an extension which allows to set answers to [Questionnaire.item](https://hl7.org/fhir/R4/questionnaire.html) (generally but not limited to [readOnly](https://build.fhir.org/ig/HL7/sdc/behavior.html#readOnly) or [hidden](https://build.fhir.org/ig/HL7/sdc/rendering.html#hidden)). The calculation is dynamic via a [fhirpath](http://hl7.org/fhirpath) expression which can be based on answers of other Questionnaire.items. 
 
 - Unlike [initialExpression](https://build.fhir.org/ig/HL7/sdc/expressions.html#initialExpression) extension, instead of only setting value on Questionnaire.item loading, this extension- keeps updating the value as soon as the answers of dependent questions change. 
@@ -158,4 +159,71 @@ Both of the approaches are mutually exclusive and only one of these can specifie
       }]
     }
   ]
+```
+
+## Answer Expression
+
+The possible answers for a [Questionnaire.item](https://hl7.org/fhir/R4/questionnaire.html) are restricted or validated based on it type. The allowed value of a Questionnaire.item must conform to an enumerated set. The answerOption the possible allowed values and the type of  answerOption must match the type of the question. (Coding type is used for choice and open-choice)
+
+Mainly answers can be enumerated  by three ways
+- [answerOption](https://build.fhir.org/ig/HL7/sdc/examples.html#answeroption) are hardcoded set of option values and works well when there is a small number of choices and support variety of question types
+- [answerValueSet](https://build.fhir.org/ig/HL7/sdc/behavior.html#answerValueSet) element only supports 'string' and Coding elements. It is better when set of codes is large or dynamic e.g. SNOMED or LOINC codes
+- **[answerExpression](https://build.fhir.org/ig/HL7/sdc/expressions.html#answerExpression) extension** allows a FHIR Query, FHIRPath, or CQL (not implemented yet) expression that can be resolved to a list of permitted answers. 
+  - Expression must evaluate to a collection with the same type as the Questionnaire.item.type
+  - If the type is Reference it should evaluate to resources allowed as the referenced type
+  - It is often used with [Choice Column](https://build.fhir.org/ig/HL7/sdc/StructureDefinition-sdc-questionnaire-choiceColumn.html) extension to provide display or UI definitions
+  - Currently Choice Column is applicable only for reference type. With a Reference choiceColumn allows selection of fields from the resource evaulated by x-fhir-query e.g. `name.first().given.first() + ' ' + name.first().family` for the full name of a Patient or Practitioner.
+  - For multiple repetitions of the Choice Column extension the columns (concatenated values separated by space) are displayed in the same order as the extensions appear on the Questionnaire.item. If multiple columns are marked with `"forDisplay": true`, the display value used will be a space-separated concatenation of all column
+- Examples of expression are
+  - [FHIR Query](http://hl7.org/fhir/R4/search.html) i.e. `Patient?active=true&name=john`
+  - [FHIRPath](http://hl7.org/fhirpath) which must conform to item type i.e. `%resource.item.where(type='choice' and answer.empty().not()).answer`
+  - [CQL](http://cql.hl7.org/) - not implemented yet
+
+All three mechanisms are mutually exclusive and only one can appear on same question
+
+Use of other [Value Constraint](https://build.fhir.org/ig/HL7/sdc/behavior.html#value-constraint) elements is redundant and confusing, hence, when using any of these to restrict answers do not make use of any of the other Value Constraint extensions.
+
+```
+"item": [
+  {
+    "extension": [
+      {
+        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-answerExpression",
+        "valueExpression": {
+          "language": "application/x-fhir-query",
+          "expression": "Practitioner?active=true&_sort=family,given"
+        }
+      },
+      {
+        "extension": [
+          {
+            "url": "path",
+            "valueString": "name.where(use='official').family + ', ' + name.where(use='official').given.first()"
+          },
+          {
+            "url": "forDisplay",
+            "valueBoolean": true
+          }
+        ],
+        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-choiceColumn"
+      },
+      {
+        "extension": [
+          {
+            "url": "path",
+            "valueString": "'(' + gender + ')'"
+          },
+          {
+            "url": "forDisplay",
+            "valueBoolean": true
+          }
+        ],
+        "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-choiceColumn"
+      }
+    ],
+    "linkId": "1.0.0",
+    "text": "Preferred practitioner",
+    "type": "reference"
+  }
+]     
 ```
