@@ -29,6 +29,39 @@ The variable can be referenced by its name. Variable expressions SHALL specify a
 
 ### How to evaluate variable expression
 Variable expressions can be defined at questionnaire and questionnaire item level. The Structure Data Capture Library provides separate APIs to evaluate variable expressions defined at either questionnaire or questionnaire item level. 
+
+#### Sample Questionnaire for Questionnaire level variable expressions
+```
+{
+  "resourceType": "Questionnaire",
+  "extension": [
+    {
+      "url": "http://hl7.org/fhir/StructureDefinition/variable",
+      "valueExpression": {
+        "name": "weight",
+        "language": "text/fhirpath",
+        "expression": "%resource.repeat(item).where(linkId='3.3.1').item.answer.valueDecimal"
+      }
+    }
+  ],
+  "item": [
+    {
+      "extension": [
+        {
+          "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+          "valueCoding": {
+            "system": "http://unitsofmeasure.org",
+            "code": "kg"
+          }
+        }
+      ],
+      "linkId": "3.3.1",
+      "text": "Weight (kg)",
+      "type": "decimal"
+    }
+  ]
+}
+```
 #### API to evaluate variable expressions defined at questionnaire level
 To evaluate variable expressions defined at questionnaire level, we have to pass a variable expression, questionnaire, questionnaireResponse and an optional varaiblesMap
 ```
@@ -38,6 +71,42 @@ To evaluate variable expressions defined at questionnaire level, we have to pass
     questionnaireResponse: QuestionnaireResponse,
     variablesMap: MutableMap<String, Base?> = mutableMapOf()
   ): Base?
+```
+#### Sample Questionnaire for Questionnaire item level variable expressions
+```
+"item": [
+  {
+    "linkId": "/groupA",
+    "text": "Group A",
+    "type": "group",
+    "extension": [
+      {
+        "url": "http://hl7.org/fhir/StructureDefinition/variable",
+        "valueExpression": {
+          "name": "X",
+          "language": "text/fhirpath",
+          "expression": "item.where(linkId='/groupA/fieldB').answer[0].valueInteger"
+        }
+      },
+      {
+        "url": "http://hl7.org/fhir/StructureDefinition/variable",
+        "valueExpression": {
+          "name": "Y",
+          "language": "text/fhirpath",
+          "expression": "%X + 2",
+          "comment": "References another variable on the same group"
+        }
+      }
+    ],
+    "item": [
+      {
+        "linkId": "/groupA/fieldB",
+        "text": "Field B",
+        "type": "integer"
+      }
+    ]
+  }
+]
 ```
 #### API to evaluate variable expressions defined at questionnaire item level
 To evaluate variable expressions defined at questionnaire item level, we have to pass a variable expression, questionnaire, questionnaireResponse, questionnaireItemParentMap, questionnaireItem and an optional varaiblesMap
