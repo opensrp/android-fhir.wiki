@@ -1,5 +1,5 @@
 # FHIRPath Expressions
-Paths are defined using [FhirPath](http://hl7.org/fhirpath), which is an expression language defined by FHIR. In its simplest form, this can take the form of a single form of a single dotted path:
+Paths are defined using [FhirPath](http://hl7.org/fhirpath), which is an expression language defined by FHIR. In its simplest form, this can take the form of a single dotted path:
 ```
 Patient.name.given
 ```
@@ -9,7 +9,7 @@ In the example above, the FHIRPath expression matches all of the patient's given
 The [Form Behavior](http://build.fhir.org/ig/HL7/sdc/behavior.html), [Questionnaire Population](http://build.fhir.org/ig/HL7/sdc/populate.html) and [Data Extraction](http://build.fhir.org/ig/HL7/sdc/extraction.html) all rely on (or have features that rely on) the use of [expressions](http://hl7.org/fhir/R4/metadatatypes.html#Expression).
 
 # Expression Extensions
-Expressions are introduced into Questionnaires using extensions - none of the 'core' data elements of Questionnaire make use of extensions because they're considered an 'advanced' capability that is not currently supported by a large portion of the systems that make use of the Questioannaire resource. The extensions that make use of expressions and are supported in Android FHIR SDK are shown in the table below. Check out all types of [available expression extensions](http://build.fhir.org/ig/HL7/sdc/expressions.html#expression-extensions)
+Expressions are introduced into Questionnaires using extensions - none of the 'core' data elements of Questionnaire makes use of extensions because they're considered an 'advanced' capability that is not currently supported by a large portion of the systems that make use of the Questioannaire resource. The extensions that make use of expressions and are supported in Android FHIR SDK are shown in the table below. Check out all types of [available expression extensions](http://build.fhir.org/ig/HL7/sdc/expressions.html#expression-extensions)
 | Extension | Specs | Example |
 | --------- | ----- | ------- |
 | [variable](http://hl7.org/fhir/R4/extension-variable.html) | [purpose and usage](http://build.fhir.org/ig/HL7/sdc/expressions.html#expression-extensions) | [Using variable](http://build.fhir.org/ig/HL7/sdc/examples.html#calculatedexpression) |
@@ -27,8 +27,8 @@ The variable expression sets a variable that is available for use in expressions
 The content type of a variable can be pretty much anything. It can be a collection or an individual item. It can be a simple element, a complex type, a resource or even a Bundle of resources.
 The variable can be referenced by its name. Variable expressions SHALL specify a name. It is not allowed to define variable names that are already reserved by the base specification or by other variables in the questionnaire.
 
-### How to evaluate variable expression
-Variable expressions can be defined at questionnaire and questionnaire item level. The Structure Data Capture Library provides separate APIs to evaluate variable expressions defined at either questionnaire or questionnaire item level. 
+### How to evaluate the variable expression
+Variable expressions can be defined at the questionnaire and questionnaire item levels. The Structure Data Capture Library provides separate APIs to evaluate variable expressions defined at either questionnaire or questionnaire item level. 
 
 #### Sample Questionnaire for Questionnaire level variable expressions
 ```
@@ -62,8 +62,8 @@ Variable expressions can be defined at questionnaire and questionnaire item leve
   ]
 }
 ```
-#### API to evaluate variable expressions defined at questionnaire level
-To evaluate variable expressions defined at questionnaire level, we have to pass a variable expression, questionnaire, questionnaireResponse and an optional varaiblesMap
+#### API to evaluate variable expressions defined at the questionnaire level
+To evaluate variable expressions defined at Questionnaire level, we have to pass a variable expression, Questionnaire, QuestionnaireResponse and an optional varaiblesMap
 ```
  internal fun evaluateQuestionnaireVariableExpression(
     expression: Expression,
@@ -108,8 +108,8 @@ To evaluate variable expressions defined at questionnaire level, we have to pass
   }
 ]
 ```
-#### API to evaluate variable expressions defined at questionnaire item level
-To evaluate variable expressions defined at questionnaire item level, we have to pass a variable expression, questionnaire, questionnaireResponse, questionnaireItemParentMap, questionnaireItem and an optional varaiblesMap
+#### API to evaluate variable expressions defined at Questionnaire item level
+To evaluate variable expressions defined at Questionnaire item level, we have to pass a variable expression, questionnaire, QuestionnaireResponse, questionnaireItemParentMap,QuestionnaireItem and an optional varaiblesMap
 
 ```
 internal fun evaluateQuestionnaireItemVariableExpression(
@@ -125,15 +125,15 @@ internal fun evaluateQuestionnaireItemVariableExpression(
 
 ## Initial Expression
 
-Besides using [initial](http://hl7.org/fhir/R4/questionnaire-definitions.html#Questionnaire.item.initial) property in [Questionnaire.item](https://hl7.org/fhir/R4/questionnaire.html) for providing a default answer on questionnaire load, [initial expression](https://build.fhir.org/ig/HL7/sdc/StructureDefinition-sdc-questionnaire-initialExpression.html) is another alternate way of providing default answer based on a fhirpath expression i.e. rather than specifying a fixed value, the value is calculable. 
-- It is a Questionnaire.item level extension
+Besides using [initial](http://hl7.org/fhir/R4/questionnaire-definitions.html#Questionnaire.item.initial) property in [Questionnaire.item](https://hl7.org/fhir/R4/questionnaire.html) for providing a default answer on questionnaire load, [initial expression](https://build.fhir.org/ig/HL7/sdc/StructureDefinition-sdc-questionnaire-initialExpression.html) is another alternate way of providing default answer based on a FHIRPath expression i.e. rather than specifying a fixed value, the value is calculable. 
+- It is a Questionnaire.item-level extension
 - Examples could be 
   - current date i.e. `today() + 7 days` or 
-  - an expression based on current QuestionnaireResponse.item.answer. The QuestionnaireResponse in current context can be referred by %resource. i.e. `%resource.item.where(linkId='weight').answer.first()`
+  - an expression based on current QuestionnaireResponse.item.answer. The QuestionnaireResponse in the current context can be referred to by %resource. i.e. `%resource.item.where(linkId='weight').answer.first()`
   - an expression of based on launch context or information queried from external sources i.e. `%patient.birthDate`, full example questionnaire can be found [here](https://build.fhir.org/ig/HL7/sdc/Questionnaire-demographics.json.html). 
   - an expression based on `variable` extension. i.e. `%weight * 0.25`. See variable rules [here](http://hl7.org/fhir/R4/extension-variable.html)
 
-Both of the approaches are mutually exclusive and only one of these can specified.
+Both of the approaches are mutually exclusive and only one of these can be specified.
 
 ```
  "item": [
